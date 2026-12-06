@@ -1,0 +1,11 @@
+[Desktop Entry]
+Type=Application
+Name=TuxDoctor
+GenericName=System Diagnostics
+Comment=Find crashes, freezes and errors on your Linux system, explained in plain words
+Exec=tuxdoctor
+Icon=tuxdoctor
+Terminal=false
+Categories=System;Monitor;Qt;
+Keywords=crash;error;log;journal;diagnostics;freeze;coredump;
+StartupWMClass=tuxdoctor

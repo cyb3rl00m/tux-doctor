@@ -1,0 +1,44 @@
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[project]
+name = "tuxdoctor"
+version = "1.0.0"
+description = "Read-only Linux diagnostics app that finds crashes, freezes and errors and explains them in plain words"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+authors = [{ name = "cyb3rl00m" }]
+requires-python = ">=3.10"
+keywords = ["linux", "diagnostics", "crash", "journalctl", "coredump", "system-monitor"]
+classifiers = [
+    "Development Status :: 5 - Production/Stable",
+    "Environment :: X11 Applications :: Qt",
+    "Intended Audience :: End Users/Desktop",
+    "Operating System :: POSIX :: Linux",
+    "Programming Language :: Python :: 3",
+    "Topic :: System :: Logging",
+    "Topic :: System :: Monitoring",
+]
+dependencies = [
+    "PySide6-Essentials>=6.5",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest>=8.0",
+]
+
+[project.urls]
+Homepage = "https://github.com/cyb3rl00m/tux-doctor"
+Issues = "https://github.com/cyb3rl00m/tux-doctor/issues"
+
+[project.scripts]
+tuxdoctor = "tuxdoctor.__main__:main"
+
+[tool.hatch.build.targets.wheel]
+packages = ["tuxdoctor"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]

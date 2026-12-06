@@ -1,0 +1,27 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<component type="desktop-application">
+  <id>io.github.cyb3rl00m.TuxDoctor</id>
+  <name>TuxDoctor</name>
+  <summary>Find out why your Linux system crashed, in plain words</summary>
+  <metadata_license>MIT</metadata_license>
+  <project_license>MIT</project_license>
+  <developer id="io.github.cyb3rl00m">
+    <name>cyb3rl00m</name>
+  </developer>
+  <description>
+    <p>
+      TuxDoctor reads the logs your Linux system already keeps — the system journal, kernel
+      messages, crash dumps, failed services and boot history — and turns them into a short list
+      of problems. Each problem is categorised and explained in plain language: what happened,
+      which part of the system it came from, and what you can do about it.
+    </p>
+    <p>TuxDoctor is read-only. It never changes your system and needs no root access.</p>
+  </description>
+  <launchable type="desktop-id">tuxdoctor.desktop</launchable>
+  <url type="homepage">https://github.com/cyb3rl00m/tux-doctor</url>
+  <url type="bugtracker">https://github.com/cyb3rl00m/tux-doctor/issues</url>
+  <content_rating type="oars-1.1"/>
+  <releases>
+    <release version="1.0.0" date="2026-12-06"/>
+  </releases>
+</component>
