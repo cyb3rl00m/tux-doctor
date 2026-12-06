@@ -175,6 +175,8 @@ class BootHistoryPage(QWidget):
             time_parts.append(f"Start: {boot.start_time.strftime('%Y-%m-%d %H:%M:%S')}")
         if boot.last_time:
             time_parts.append(f"End: {boot.last_time.strftime('%Y-%m-%d %H:%M:%S')}")
+        if boot.clock_jumped:
+            time_parts.append("clock was changed during this boot")
 
         if time_parts:
             time_label = QLabel("  ·  ".join(time_parts))

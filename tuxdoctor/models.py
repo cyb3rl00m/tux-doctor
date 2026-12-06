@@ -206,6 +206,11 @@ class BootRecord:
     last_event_message: str = ""
     raw: dict[str, Any] = field(default_factory=dict)
 
+    @property
+    def clock_jumped(self) -> bool:
+        """End before start: the clock was corrected during the boot (wrong RTC, dual boot, NTP)."""
+        return bool(self.start_time and self.last_time and self.last_time < self.start_time)
+
 
 # ── Incident ─────────────────────────────────────────────────────────────────
 

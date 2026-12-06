@@ -22,6 +22,16 @@ SHUTDOWN_MARKERS = [
     "reboot: restarting system",
     "system is powering down",
     "system is rebooting",
+    # journald often stops before the final step, so the saved log ends mid-shutdown.
+    # These only happen once PID 1 is shutting the system down.
+    "reached target system shutdown",
+    "reached target late shutdown services",
+    "reached target unmount all filesystems",
+    "stopped target graphical interface",
+    "stopped target multi-user system",
+    "stopped target basic system",
+    "stopped target local file systems",
+    "stopped target swaps",
 ]
 
 CRASH_MARKERS = [

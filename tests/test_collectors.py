@@ -203,3 +203,19 @@ def test_pstore_panic():
     e = parse_pstore(text, datetime(2026, 12, 6))
     assert e.message == "Kernel panic - not syncing: Fatal exception" and e.raw["evidence"]
     assert parse_pstore("<6>[1.0] all fine\n", None) is None
+
+
+def test_boot_tail_ending_mid_shutdown_is_clean():
+    tail = ["Stopped target Local File Systems.", "Unmounting srv.mount - /srv...", "Unmounted /srv."]
+    assert classify_boot_tail(tail, is_current=False) == ShutdownStatus.CLEAN
+    assert classify_boot_tail(["kernel: something", "Unmounted /run/media/usb."],
+                              is_current=False) == ShutdownStatus.INTERRUPTED
+
+
+def test_boot_clock_jump_flag():
+    from datetime import datetime
+    from tuxdoctor.models import BootRecord
+    assert BootRecord(index=-11, start_time=datetime(2026, 12, 4, 16, 26),
+                      last_time=datetime(2026, 12, 4, 15, 28)).clock_jumped
+    assert not BootRecord(index=-1, start_time=datetime(2026, 12, 4, 15, 0),
+                          last_time=datetime(2026, 12, 4, 16, 0)).clock_jumped

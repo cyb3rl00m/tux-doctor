@@ -230,6 +230,16 @@ def test_non_systemd_suggestions_and_forum():
     assert "Void Linux forum" in inc.suggestions[-1]
 
 
+def test_derivative_distro_gets_its_own_forum():
+    assert SystemInfo(name="CachyOS", distro_id="cachyos", family="arch").forum == "https://discuss.cachyos.org"
+    assert SystemInfo(name="Arch", distro_id="arch", family="arch").forum == "https://bbs.archlinux.org"
+
+
+def test_fallback_explanation_uses_right_article():
+    inc = classify_journal_entry(user("something odd happened", "foo", Priority.ERROR))
+    assert "as an error." in inc.explanation
+
+
 # Remaining rules: (line, logger — None means kernel, expected category, expected rule-specific title word)
 MORE_LINES = [
     ("WARNING: CPU: 5 PID: 1234 at fs/btrfs/inode.c:123 btrfs_foo+0x1/0x2 [btrfs]", None,
@@ -272,7 +282,63 @@ MORE_LINES = [
     ("Failed password for invalid user admin from 1.2.3.4 port 22 ssh2", "sshd", Category.SECURITY, "admin"),
     ("Process 4242 (firefox) of user 1000 dumped core.", "systemd-coredump", Category.APPLICATION_CRASH,
      "'firefox' crashed"),
+    ("kswapd0: page allocation failure: order:0, mode:0xc0de0(GFP_KERNEL|__GFP_HIGH), nodemask=(null)", None,
+     Category.MEMORY_OOM, "'kswapd0'"),
+    ("amdgpu: Overdrive is enabled, please disable it before reporting any bugs unrelated to overdrive.", None,
+     Category.GPU_GRAPHICS, "Overdrive"),
 ]
+
+KVM_LINE = "kvm_amd: SVM not supported by CPU 1"
+
+
+@pytest.mark.parametrize("cpu,shown", [("amd", True), ("intel", False), ("", True)])
+def test_kvm_message_depends_on_cpu_vendor(monkeypatch, cpu, shown):
+    from tuxdoctor.analysis import rules
+    monkeypatch.setattr(rules, "_cpu_vendor", lambda: cpu)
+    inc = classify_journal_entry(kernel(KVM_LINE))
+    assert (inc is not None) == shown
+    if inc:
+        assert inc.severity == Severity.INFO and "AMD-V" in inc.explanation
+    if cpu == "amd":  # Intel module on an AMD CPU: always noise
+        assert classify_journal_entry(kernel("kvm_intel: VMX not supported by CPU 0")) is None
+
+
+@pytest.mark.parametrize("line", [
+    "amdgpu 0000:08:00.0: VM memory stats for proc firefox(2004) task firefox:cs0(1944) is non-zero when fini",
+    "virt/tdx: TDX not supported by the host platform",
+])
+def test_known_harmless_kernel_lines_hidden(line):
+    assert classify_journal_entry(kernel(line)) is None
+
+
+@pytest.mark.parametrize("line,ident", [
+    ("wlan0: nl80211: kernel reports: multicast RX registrations are not supported", "wpa_supplicant"),
+    ("gkr-pam: unable to locate daemon control file", "plasmalogin-helper"),
+])
+def test_known_harmless_user_lines_hidden(line, ident):
+    assert classify_journal_entry(user(line, ident, Priority.ERROR)) is None
+
+
+def test_memory_report_attaches_to_allocation_failure():
+    t = datetime(2026, 12, 6, 15, 15, 57)
+    lines = [
+        "kswapd0: page allocation failure: order:0, mode:0xc0de0(GFP_KERNEL), nodemask=(null)",
+        "CPU: 10 UID: 0 PID: 120 Comm: kswapd0 Tainted: G S OE 7.3.7-2-cachyos #1",
+        "Mem-Info:",
+        "active_anon:1955447 inactive_anon:921145 isolated_anon:0\n active_file:645079",
+        "Node 0 active_anon:7821788kB inactive_anon:3684580kB",
+        "Node 0 DMA free:11260kB boost:0kB min:28kB",
+        "lowmem_reserve[]: 0 3170 31979 31979 31979",
+        "Node 0 DMA: 1*4kB (U) 1*8kB (U) = 11260kB",
+        "Node 0 hugepages_total=0 hugepages_free=0 hugepages_surp=0 hugepages_size=1048576kB",
+        "4186176 total pagecache pages", "1909 pages in swap cache",
+        "Free swap  = 30369772kB", "Total swap = 32761852kB", "8365715 pages RAM",
+        "0 pages HighMem/MovableOnly", "175005 pages reserved", "0 pages cma reserved", "0 pages hwpoisoned",
+    ]
+    incs = Classifier().classify_journal([kernel(l, Priority.WARNING, t) for l in lines])
+    assert len(incs) == 1
+    assert incs[0].category == Category.MEMORY_OOM
+    assert any("Total swap" in e for e in incs[0].evidence)
 
 
 @pytest.mark.parametrize("line,ident,category,title_part", MORE_LINES)
@@ -290,7 +356,7 @@ def test_every_rule_has_a_test_line():
     from tuxdoctor.analysis import match_rule
     from tuxdoctor.analysis.rules import RULES
     lines = [(l, True) for l, *_ in REAL_LINES] + [(l, i is None) for l, i, *_ in MORE_LINES] + \
-            [(l, False) for l, *_ in REAL_USER_LINES]
+            [(l, False) for l, *_ in REAL_USER_LINES] + [(KVM_LINE, True)]
     hit = set()
     for line, is_kernel in lines:
         rule, _ = match_rule(kernel(line) if is_kernel else user(line, "x"))

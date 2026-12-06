@@ -84,3 +84,6 @@ venv.bak/
 
 # Go workspace file
 go.work
+
+# PyInstaller (the release build needs this spec)
+!packaging/tuxdoctor.spec

@@ -56,7 +56,11 @@ _VOLATILE_RE = re.compile(r"0x[0-9a-f]+|\b[0-9a-f]{8,}\b|\d+")
 _TRACE_LINE = re.compile(
     r"^\s*(?:\? )?[\w.]+\+0x[0-9a-f]+/0x[0-9a-f]+|^\s*(?:RIP|RSP|RAX|RBX|RCX|RDX|RSI|RDI|RBP|R\d+|FS|GS|CS|"
     r"CR2|DR\d|PKRU|Code|Modules linked in|Hardware name|Call Trace|CPU: \d+ (?:PID|UID)|Workqueue|"
-    r"Tainted|irq event stamp|hardirqs|softirqs|Sched_ext|Comm:)|^\s*</?(?:TASK|IRQ|NMI)>|---\[ end trace"
+    r"Tainted|irq event stamp|hardirqs|softirqs|Sched_ext|Comm:)|^\s*</?(?:TASK|IRQ|NMI)>|---\[ end trace|"
+    # Memory report (show_mem) printed after an allocation failure or OOM kill.
+    r"^\s*(?:Mem-Info:|active_anon:\d|Node \d+ |lowmem_reserve\[\]|Swap cache stats|Free swap\s+=|"
+    r"Total swap\s+=|\d+ total pagecache pages|\d+ pages (?:in swap cache|RAM|HighMem|reserved|cma reserved|"
+    r"hwpoisoned))"
 )
 _RIP = re.compile(r"RIP: \w+:(?P<func>[\w.]+)\+0x\w+/0x\w+(?: \[(?P<mod>\w+)\])?")
 _COMM = re.compile(r"CPU: \d+ (?:UID: \d+ )?PID: \d+ Comm: (?P<comm>\S+)")
@@ -156,7 +160,8 @@ def classify_journal_entry(entry: JournalEntry) -> Optional[Incident]:
         process=entry.comm or ident,
         evidence=evidence,
         explanation=(
-            f"{who[0].upper() + who[1:]} logged this as {'a ' + severity.value.lower()}. "
+            f"{who[0].upper() + who[1:]} logged this as "
+            f"{'an' if severity.value[0] in 'AEIOU' else 'a'} {severity.value.lower()}. "
             "TuxDoctor has no specific explanation for this exact message. One-off messages like this "
             "are often harmless; if it repeats, or happened when something went wrong, search for the "
             "exact text (without numbers) together with the program name."

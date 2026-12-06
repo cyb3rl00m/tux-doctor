@@ -13,6 +13,7 @@ Rules are tried in order; put specific patterns before general ones.
 from __future__ import annotations
 
 import re
+from functools import lru_cache
 from dataclasses import dataclass, field
 from typing import Callable, Optional
 
@@ -133,6 +134,24 @@ def _segfault(ctx: dict) -> None:
     ctx["where"] = f"inside {lib}" if lib and lib != ctx.get("proc") else f"inside {ctx.get('proc')} itself"
 
 
+@lru_cache(maxsize=1)
+def _cpu_vendor() -> str:
+    """'amd', 'intel' or '' (unknown)."""
+    try:
+        text = open("/proc/cpuinfo", encoding="utf-8", errors="replace").read(4096)
+    except OSError:
+        return ""
+    return "amd" if "AuthenticAMD" in text else "intel" if "GenuineIntel" in text else ""
+
+
+def _kvm(ctx: dict) -> None:
+    module, cpu = ctx.get("vendor", "").lower(), _cpu_vendor()
+    if cpu and cpu != module:
+        ctx["_ignore"] = True  # kvm_intel on an AMD CPU (or the reverse) always prints this
+        return
+    ctx["tech"] = "AMD-V / SVM" if module == "amd" else "Intel VT-x"
+
+
 # ── the rules ────────────────────────────────────────────────────────────────
 
 SUGGEST_PREV_BOOT = "Read the end of the previous boot's log: journalctl -b -1 -e"
@@ -144,6 +163,9 @@ RULES: list[Rule] = [
       r"Tasks state \(memory values|^\[\s*pid\s*\]", None, None),
     R("noise_taint", r"taints kernel|module verification failed|Disabling lock debugging", None, None),
     R("noise_amdgpu_procinfo", r"amdgpu.*Process information: process", None, None),
+    R("noise_harmless", r"VM memory stats for proc .* is non-zero when fini|virt/tdx: TDX not supported|"
+      r"nl80211: kernel reports: multicast RX registrations are not supported|"
+      r"gkr-pam: unable to locate daemon control file", None, None),
 
     # ── kernel crashes ──
     R("kernel_panic", r"Kernel panic - not syncing:?\s*(?P<reason>.*)", C.KERNEL_HARDWARE, S.CRITICAL,
@@ -231,6 +253,17 @@ RULES: list[Rule] = [
       "Unsaved work in it was lost.", "earlyoom (stops programs when memory runs low)",
       ["See memory and swap right now: free -h"]),
 
+    R("page_alloc_fail", r"(?P<task>[^\s:]+): page allocation failure: order:(?P<order>\d+)", C.MEMORY_OOM,
+      S.WARNING, "Memory almost full: kernel could not get RAM for '{task}'",
+      "The kernel needed a piece of RAM for '{task}' and none was free at that moment, so RAM was "
+      "nearly full. The kernel usually recovers by itself; this message alone did not close any "
+      "program. If it repeats, a program uses most of your RAM, or swap/zram cannot keep up. The "
+      "memory report below shows how full each memory zone was.",
+      "the kernel's memory manager, while running '{task}'",
+      ["See memory and swap right now: free -h",
+       "Find the biggest memory users: ps aux --sort=-%mem | head -n 15",
+       "Check your swap and zram: swapon --show"], kernel_only=True),
+
     # ── programs crashing (kernel side) ──
     R("segfault", r"(?P<proc>[^\s\[]+)\[(?P<spid>\d+)\]: segfault at \w+ ip \w+ sp \w+ error \w+"
       r"(?: in (?P<lib>[^\[\s]+))?", C.APPLICATION_CRASH, S.ERROR,
@@ -294,6 +327,22 @@ RULES: list[Rule] = [
       ["Read the X server log: less ~/.local/share/xorg/Xorg.0.log"]),
 
     # ── hardware ──
+    R("kvm_unsupported", r"kvm_(?P<vendor>intel|amd): (?:VMX|SVM) (?:not supported|disabled)",
+      C.KERNEL_HARDWARE, S.INFO, "Hardware virtualization is off",
+      "The virtual machine module (KVM) found that hardware virtualization ({tech}) is not available. "
+      "Usually it is switched off in the BIOS/UEFI. This only matters if you want to run virtual "
+      "machines (virt-manager, GNOME Boxes, VirtualBox).",
+      "the KVM virtualization module",
+      ["Count CPU threads that offer it (0 = off or unsupported): grep -cE 'vmx|svm' /proc/cpuinfo",
+       "Turn it on in BIOS/UEFI: look for 'SVM Mode' (AMD) or 'Intel Virtualization Technology' (Intel): "],
+      kernel_only=True, refine=_kvm),
+    R("amdgpu_overdrive", r"amdgpu: Overdrive is enabled", C.GPU_GRAPHICS, S.INFO,
+      "GPU overclocking (Overdrive) is enabled",
+      "The AMD graphics driver allows changing GPU clocks and voltages, because the kernel option "
+      "amdgpu.ppfeaturemask turns on Overdrive (tools like LACT or CoreCtrl ask for this). This is a "
+      "notice, not an error. If you get GPU crashes or freezes, reset any GPU overclock or undervolt first.",
+      "the AMD graphics driver (amdgpu)",
+      ["See whether the option is set: cat /proc/cmdline"], kernel_only=True),
     R("mce_logged", r"Machine check events logged", C.KERNEL_HARDWARE, S.WARNING,
       "CPU logged machine check events",
       "The processor recorded corrected hardware errors. One-offs can happen; repeats point to heat, "
@@ -524,5 +573,6 @@ GREP_PATTERN = "|".join([
     "No space left", "DENIED", "avc: ", "authentication failure", "Failed password",
     "Microcode SW error", "NETDEV WATCHDOG", "dumped core", "descriptor read", "not accepting address",
     "WARNING: CPU", "Fatal server error", "ACPI .*(Error|Warning)", "nouveau .*(fault|timeout)",
-    "unreadable|uncorrectable|Prefailure", "recovering journal|not cleanly unmounted|file system with errors",
+    "unreadable|uncorrectable|Prefailure", "page allocation failure", "Overdrive is enabled",
+    "(VMX|SVM) (not supported|disabled)", "recovering journal|not cleanly unmounted|file system with errors",
 ])

@@ -19,6 +19,16 @@ _FAMILIES = {
     "alpine": (["apk", "info", "--who-owns"], "https://gitlab.alpinelinux.org/alpine/aports/-/issues"),
     "nixos": ([], "https://discourse.nixos.org"),
 }
+# Derivatives with their own forum (distro id → forum); they keep their family's package tools.
+_DISTRO_FORUMS = {
+    "cachyos": "https://discuss.cachyos.org",
+    "endeavouros": "https://forum.endeavouros.com",
+    "manjaro": "https://forum.manjaro.org",
+    "garuda": "https://forum.garudalinux.org",
+    "linuxmint": "https://forums.linuxmint.com",
+    "pop": "https://github.com/pop-os/pop/discussions",
+    "zorin": "https://forum.zorin.com",
+}
 
 
 @dataclass
@@ -35,6 +45,8 @@ class SystemInfo:
 
     @property
     def forum(self) -> str:
+        if self.distro_id in _DISTRO_FORUMS:
+            return _DISTRO_FORUMS[self.distro_id]
         return _FAMILIES.get(self.family, ([], "https://unix.stackexchange.com"))[1]
 
 
