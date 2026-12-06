@@ -17,6 +17,7 @@ from PySide6.QtWidgets import (
 from ..analysis import Category
 from ..models import Incident, Severity
 from .styles import (
+    rgba,
     COLORS,
     CategoryBadge,
     SeverityBadge,
@@ -139,7 +140,7 @@ class IncidentsPage(QWidget):
         self._loading_label.setFont(font_bold(14))
         self._loading_label.setStyleSheet(f"""
             color: {COLORS['accent']};
-            background-color: {COLORS["bg_main"]}dd;
+            background-color: {rgba(COLORS["bg_main"], 0xdd)};
             border-radius: 12px;
             padding: 40px;
         """)

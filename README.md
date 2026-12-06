@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <img alt="Version 1.1.1" src="https://img.shields.io/badge/version-1.1.1-3B6EA5">
+  <img alt="Version 1.1.2" src="https://img.shields.io/badge/version-1.1.2-3B6EA5">
   <img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-41C99A">
   <img alt="Platform: Linux" src="https://img.shields.io/badge/platform-Linux-F0B44C?logo=linux&logoColor=white">
   <img alt="Python 3.10+" src="https://img.shields.io/badge/python-3.10%2B-55B6FF">
@@ -75,12 +75,12 @@ They do not work on musl-based systems such as Alpine — run from source there.
 
 ### AppImage (any distribution)
 
-Download `TuxDoctor-1.1.1-x86_64.AppImage` from the
+Download `TuxDoctor-1.1.2-x86_64.AppImage` from the
 [Releases page](https://github.com/cyb3rl00m/tux-doctor/releases), then:
 
 ```fish
-chmod +x TuxDoctor-1.1.1-x86_64.AppImage
-./TuxDoctor-1.1.1-x86_64.AppImage
+chmod +x TuxDoctor-1.1.2-x86_64.AppImage
+./TuxDoctor-1.1.2-x86_64.AppImage
 ```
 
 > On an **X11** session, Qt needs the `xcb-cursor` library. Most desktops already have it;
@@ -89,11 +89,11 @@ chmod +x TuxDoctor-1.1.1-x86_64.AppImage
 
 ### .deb (Debian, Ubuntu, Mint, Pop!_OS …)
 
-Download `tuxdoctor_1.1.1_amd64.deb` from the
+Download `tuxdoctor_1.1.2_amd64.deb` from the
 [Releases page](https://github.com/cyb3rl00m/tux-doctor/releases), then:
 
 ```fish
-sudo apt install ./tuxdoctor_1.1.1_amd64.deb
+sudo apt install ./tuxdoctor_1.1.2_amd64.deb
 ```
 
 TuxDoctor then appears in your application menu. Remove it with `sudo apt remove tuxdoctor`.
@@ -174,7 +174,7 @@ bash packaging/build-release.sh
 
 ## License
 
-TuxDoctor **v1.1.1** is released under the [MIT License](LICENSE).
+TuxDoctor **v1.1.2** is released under the [MIT License](LICENSE).
 © 2026 [cyb3rl00m](https://github.com/cyb3rl00m)
 
 The TuxDoctor mascot is based on Tux, the Linux penguin, originally drawn by

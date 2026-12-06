@@ -4,7 +4,7 @@ build-backend = "hatchling.build"
 
 [project]
 name = "tuxdoctor"
-version = "1.1.1"
+version = "1.1.2"
 description = "Read-only Linux diagnostics app that finds crashes, freezes and errors and explains them in plain words"
 readme = "README.md"
 license = "MIT"

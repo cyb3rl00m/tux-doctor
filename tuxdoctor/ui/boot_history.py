@@ -13,7 +13,7 @@ from PySide6.QtWidgets import (
 )
 
 from ..models import BootRecord, ShutdownStatus
-from .styles import COLORS, font_bold, font_light
+from .styles import rgba, COLORS, font_bold, font_light
 
 logger = logging.getLogger(__name__)
 
@@ -76,7 +76,7 @@ class BootHistoryPage(QWidget):
         self._loading_label.setFont(font_bold(14))
         self._loading_label.setStyleSheet(f"""
             color: {COLORS['accent']};
-            background-color: {COLORS["bg_main"]}dd;
+            background-color: {rgba(COLORS["bg_main"], 0xdd)};
             border-radius: 12px;
             padding: 40px;
         """)
@@ -152,10 +152,10 @@ class BootHistoryPage(QWidget):
         status_label.setStyleSheet(f"""
             QLabel {{
                 color: {status_color};
-                border: 1px solid {status_color}44;
+                border: 1px solid {rgba(status_color, 0x44)};
                 border-radius: 10px;
                 padding: 3px 10px;
-                background-color: {status_color}15;
+                background-color: {rgba(status_color, 0x15)};
             }}
         """)
         top.addWidget(status_label)

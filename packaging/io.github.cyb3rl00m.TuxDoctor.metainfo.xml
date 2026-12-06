@@ -22,6 +22,7 @@
   <url type="bugtracker">https://github.com/cyb3rl00m/tux-doctor/issues</url>
   <content_rating type="oars-1.1"/>
   <releases>
+    <release version="1.1.2" date="2026-12-06"/>
     <release version="1.1.1" date="2026-12-06"/>
     <release version="1.1.0" date="2026-12-06"/>
     <release version="1.0.0" date="2026-12-06"/>

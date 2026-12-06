@@ -16,6 +16,7 @@ from PySide6.QtWidgets import (
 from ..analysis import Category
 from ..models import Incident, Severity
 from .styles import (
+    rgba,
     COLORS,
     CategoryBadge,
     SeverityBadge,
@@ -63,7 +64,7 @@ class OverviewPage(QWidget):
         self._notes_label.setWordWrap(True)
         self._notes_label.setFont(font_regular(11))
         self._notes_label.setStyleSheet(
-            f"color: {COLORS['warning']}; border: 1px solid {COLORS['warning']}55; "
+            f"color: {COLORS['warning']}; border: 1px solid {rgba(COLORS['warning'], 0x55)}; "
             f"border-radius: 8px; padding: 8px 12px;"
         )
         self._notes_label.setVisible(False)
@@ -129,7 +130,7 @@ class OverviewPage(QWidget):
         self._loading_label.setFont(font_bold(14))
         self._loading_label.setStyleSheet(f"""
             color: {COLORS['accent']};
-            background-color: {COLORS["bg_main"]}dd;
+            background-color: {rgba(COLORS["bg_main"], 0xdd)};
             border-radius: 12px;
             padding: 40px;
         """)

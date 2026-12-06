@@ -22,6 +22,11 @@ COLORS = {
     "success": "#41C99A",
     "warning": "#F0B44C",
     "critical": "#F16D76",
+    # Severity badges: (fill, text)
+    "sev_critical": "#8B1A1A",
+    "sev_error": "#E5484D",
+    "sev_warning": "#F2C230",
+    "sev_info": "#3FB950",
     "text_main": "#EAF1F8",
     "text_secondary": "#94A7BC",
     # Matte blue for buttons
@@ -229,17 +234,24 @@ def font_bold(size: int = 13) -> QFont:
     return QFont("Segoe UI", size, QFont.Weight.Bold)
 
 
+def rgba(color: str, alpha: int) -> str:
+    """'#RRGGBB' + alpha 0-255 -> 'rgba(...)'. Qt reads 8-digit hex as #AARRGGBB, so never append alpha."""
+    r, g, b = (int(color[i:i + 2], 16) for i in (1, 3, 5))
+    return f"rgba({r}, {g}, {b}, {alpha})"
+
+
 # ── Severity badge ───────────────────────────────────────────────────────────
 
 
 class SeverityBadge(QLabel):
     """A colored badge showing severity."""
 
+    # (fill, text) — solid pills: critical dark red, error red, warning yellow, info green
     _color_map = {
-        "Critical": COLORS["critical"],
-        "Error": "#E06050",
-        "Warning": COLORS["warning"],
-        "Info": COLORS["accent"],
+        "Critical": (COLORS["sev_critical"], "#FFFFFF"),
+        "Error": (COLORS["sev_error"], "#FFFFFF"),
+        "Warning": (COLORS["sev_warning"], "#1E1E1E"),
+        "Info": (COLORS["sev_info"], "#FFFFFF"),
     }
 
     def __init__(self, severity: str, parent=None) -> None:
@@ -252,13 +264,13 @@ class SeverityBadge(QLabel):
         self._update()
 
     def _update(self) -> None:
-        color = self._color_map.get(self.text(), COLORS["accent"])
+        fill, text = self._color_map.get(self.text(), (COLORS["accent"], "#FFFFFF"))
         self.setStyleSheet(f"""
             QLabel {{
-                background-color: {color}22;
-                color: {color};
-                border: 1px solid {color}44;
-                border-radius: 12px;
+                background-color: {fill};
+                color: {text};
+                border: none;
+                border-radius: 9px;  /* Qt drops rounding if radius > half the height */
                 padding: 4px 12px;
                 font-size: 11px;
                 font-weight: bold;
