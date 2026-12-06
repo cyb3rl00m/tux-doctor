@@ -40,6 +40,8 @@ class Sidebar(QFrame):
 
     navigation_requested = Signal(str)
     scan_requested = Signal()
+    copy_report_requested = Signal()
+    save_report_requested = Signal()
 
     def __init__(self, parent=None) -> None:
         super().__init__(parent)
@@ -88,6 +90,18 @@ class Sidebar(QFrame):
             }}
         """)
         layout.addWidget(self._scan_button)
+
+        # Report export: available once a scan has finished.
+        self._copy_button = QPushButton("Copy Report")
+        self._copy_button.setToolTip("Copy all found problems as text to the clipboard")
+        self._copy_button.clicked.connect(self.copy_report_requested.emit)
+        self._save_button = QPushButton("Save Report (.txt)")
+        self._save_button.setToolTip("Save all found problems to ~/TuxDoc reports")
+        self._save_button.clicked.connect(self.save_report_requested.emit)
+        for button in (self._copy_button, self._save_button):
+            button.setFont(font_regular(11))
+            button.setEnabled(False)
+            layout.addWidget(button)
 
         layout.addStretch()
 
@@ -205,6 +219,10 @@ class Sidebar(QFrame):
 
     def set_system(self, name: str) -> None:
         self._system_label.setText(f"Running on {name}")
+
+    def set_report_ready(self, ready: bool) -> None:
+        self._copy_button.setEnabled(ready)
+        self._save_button.setEnabled(ready)
 
     def set_scanning(self, scanning: bool) -> None:
         """Disable the scan button while a scan is in progress."""

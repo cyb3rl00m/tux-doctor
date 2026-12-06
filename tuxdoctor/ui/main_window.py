@@ -2,11 +2,12 @@ from __future__ import annotations
 
 import logging
 
-from PySide6.QtCore import QThread, Slot
-from PySide6.QtGui import QIcon
-from PySide6.QtWidgets import QHBoxLayout, QMainWindow, QStackedWidget, QWidget
+from PySide6.QtCore import QThread, QUrl, Slot
+from PySide6.QtGui import QDesktopServices, QIcon
+from PySide6.QtWidgets import QApplication, QHBoxLayout, QMainWindow, QMessageBox, QStackedWidget, QWidget
 
 from .. import ICON_PATH, __version__
+from ..report import build_report, save_report
 from .boot_history import BootHistoryPage
 from .incident_detail import IncidentDetailWidget
 from .incidents import IncidentsPage
@@ -40,6 +41,9 @@ class MainWindow(QMainWindow):
         self._sidebar = Sidebar()
         self._sidebar.navigation_requested.connect(self._navigate_to)
         self._sidebar.scan_requested.connect(self.start_scan)
+        self._sidebar.copy_report_requested.connect(self._copy_report)
+        self._sidebar.save_report_requested.connect(self._save_report)
+        self._last_scan = None  # (incidents, boots, system name, scan time)
         main_layout.addWidget(self._sidebar)
 
         self._content = QWidget()
@@ -113,6 +117,31 @@ class MainWindow(QMainWindow):
         self._thread.finished.connect(self._on_thread_finished)
         self._thread.start()
 
+    def _report_text(self) -> str:
+        return build_report(*self._last_scan)
+
+    def _copy_report(self) -> None:
+        if self._last_scan is None:
+            return
+        QApplication.clipboard().setText(self._report_text())
+        self.statusBar().showMessage(f"Report with {len(self._last_scan[0])} problems copied to the clipboard.", 6000)
+
+    def _save_report(self) -> None:
+        if self._last_scan is None:
+            return
+        try:
+            path = save_report(self._report_text())
+        except OSError as exc:
+            QMessageBox.warning(self, "Could not save report", f"Saving failed:\n{exc}")
+            return
+        self.statusBar().showMessage(f"Report saved to {path}", 10000)
+        box = QMessageBox(QMessageBox.Icon.Information, "Report saved", f"The report was saved to:\n{path}",
+                          QMessageBox.StandardButton.Ok, self)
+        open_btn = box.addButton("Open Folder", QMessageBox.ButtonRole.ActionRole)
+        box.exec()
+        if box.clickedButton() is open_btn:
+            QDesktopServices.openUrl(QUrl.fromLocalFile(str(path.parent)))
+
     def _on_thread_finished(self) -> None:
         self._thread = None
         self._worker = None
@@ -157,6 +186,8 @@ class MainWindow(QMainWindow):
         self._boot_history.update_data(boots)
 
         self._sidebar.set_system(info["system"])
+        self._last_scan = (incidents, boots, info["system"], scan_time)
+        self._sidebar.set_report_ready(True)
         self._overview.set_notes(info["notes"])
         self.statusBar().showMessage(
             f"Scan complete: {len(incidents)} incidents from {len(journal_entries)} log entries "

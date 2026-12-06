@@ -9,7 +9,7 @@
 </p>
 
 <p align="center">
-  <img alt="Version 1.0.0" src="https://img.shields.io/badge/version-1.0.0-3B6EA5">
+  <img alt="Version 1.1.0" src="https://img.shields.io/badge/version-1.1.0-3B6EA5">
   <img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-41C99A">
   <img alt="Platform: Linux" src="https://img.shields.io/badge/platform-Linux-F0B44C?logo=linux&logoColor=white">
   <img alt="Python 3.10+" src="https://img.shields.io/badge/python-3.10%2B-55B6FF">
@@ -26,6 +26,8 @@ problems. For each one it tells you:
 - **Where it came from** — which program, driver, library or piece of hardware
 - **How serious it is** — Critical, Error, Warning or Info
 - **What you can do** — ready-to-copy commands to look deeper
+- **Share it** — one click copies a full text report to the clipboard, or saves it as a
+  `.txt` file in `~/TuxDoc reports` (handy for forum posts and bug reports)
 
 TuxDoctor is **read-only**: it never changes your system, needs **no root password**,
 and **never connects to the internet**.
@@ -73,12 +75,12 @@ They do not work on musl-based systems such as Alpine — run from source there.
 
 ### AppImage (any distribution)
 
-Download `TuxDoctor-1.0.0-x86_64.AppImage` from the
+Download `TuxDoctor-1.1.0-x86_64.AppImage` from the
 [Releases page](https://github.com/cyb3rl00m/tux-doctor/releases), then:
 
 ```fish
-chmod +x TuxDoctor-1.0.0-x86_64.AppImage
-./TuxDoctor-1.0.0-x86_64.AppImage
+chmod +x TuxDoctor-1.1.0-x86_64.AppImage
+./TuxDoctor-1.1.0-x86_64.AppImage
 ```
 
 > On an **X11** session, Qt needs the `xcb-cursor` library. Most desktops already have it;
@@ -87,11 +89,11 @@ chmod +x TuxDoctor-1.0.0-x86_64.AppImage
 
 ### .deb (Debian, Ubuntu, Mint, Pop!_OS …)
 
-Download `tuxdoctor_1.0.0_amd64.deb` from the
+Download `tuxdoctor_1.1.0_amd64.deb` from the
 [Releases page](https://github.com/cyb3rl00m/tux-doctor/releases), then:
 
 ```fish
-sudo apt install ./tuxdoctor_1.0.0_amd64.deb
+sudo apt install ./tuxdoctor_1.1.0_amd64.deb
 ```
 
 TuxDoctor then appears in your application menu. Remove it with `sudo apt remove tuxdoctor`.
@@ -120,12 +122,25 @@ visible"*, add yourself to the group and log out and back in:
 sudo usermod -aG systemd-journal $USER
 ```
 
+## Sharing a report
+
+After a scan, two buttons appear active in the sidebar:
+
+- **Copy Report** — copies every problem found (with explanation, origin, evidence and
+  suggested commands) as plain text to the clipboard, ready to paste into a forum post.
+- **Save Report (.txt)** — saves the same text to
+  `~/TuxDoc reports/tuxdoctor-report-<date>_<time>.txt` and offers to open the folder.
+
+Reports contain log lines from your system (program names, device names, sometimes your
+user name). Have a quick look before posting one publicly.
+
 ## How it works
 
 ```
 tuxdoctor/
 ├── __main__.py            Starts the app; runs the scan in a background thread
 ├── models.py              Data types: log entries, crashes, services, boots, incidents
+├── report.py              Plain-text report for the clipboard / ~/TuxDoc reports
 ├── collectors/            Read-only data sources
 │   ├── system.py          Detects the distribution and init system (/etc/os-release)
 │   ├── journal.py         systemd journal, or syslog files + dmesg without systemd
@@ -159,7 +174,7 @@ bash packaging/build-release.sh
 
 ## License
 
-TuxDoctor **v1.0.0** is released under the [MIT License](LICENSE).
+TuxDoctor **v1.1.0** is released under the [MIT License](LICENSE).
 © 2026 [cyb3rl00m](https://github.com/cyb3rl00m)
 
 The TuxDoctor mascot is based on Tux, the Linux penguin, originally drawn by

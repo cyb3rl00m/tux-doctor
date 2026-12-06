@@ -72,6 +72,10 @@ def apply_dark_theme(app: QApplication) -> None:
         QPushButton:pressed {{
             background-color: {COLORS["button_pressed"]};
         }}
+        QPushButton:disabled {{
+            background-color: {COLORS["border"]};
+            color: {COLORS["text_secondary"]};
+        }}
         QTableWidget {{
             background-color: {COLORS["bg_surface"]};
             color: {COLORS["text_main"]};
@@ -178,6 +182,9 @@ def apply_dark_theme(app: QApplication) -> None:
         }}
         QListWidget {{
             outline: none;
+        }}
+        QDialog, QMessageBox {{
+            background-color: {COLORS["bg_surface"]};
         }}
         QScrollBar:vertical, QScrollBar:horizontal {{
             background: transparent;
