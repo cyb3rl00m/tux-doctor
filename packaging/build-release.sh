@@ -81,7 +81,7 @@ Version: $VERSION
 Architecture: amd64
 Maintainer: cyb3rl00m <https://github.com/cyb3rl00m/tux-doctor>
 Installed-Size: $(du -sk "$DEB" | cut -f1)
-Depends: libc6 (>= $GLIBC_MIN), libegl1, libgl1, libfontconfig1, libfreetype6, libxkbcommon0, libdbus-1-3, libxcb-cursor0
+Depends: libc6 (>= $GLIBC_MIN), libegl1, libgl1, libfontconfig1, libfreetype6, libxkbcommon0, libxkbcommon-x11-0, libdbus-1-3, libxcb-cursor0
 Recommends: systemd
 Section: admin
 Priority: optional

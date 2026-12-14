@@ -11,9 +11,11 @@ import re
 ROOT = os.path.dirname(SPECPATH)
 
 # Top-level shared libraries we DO ship (everything else comes from the user's system).
+# libxkbcommon-x11 is NOT shipped: it uses libxkbcommon internals, so it must match the
+# system libxkbcommon version exactly (a mismatch segfaults at start, issue #1).
 KEEP_TOP_LEVEL = re.compile(
     r"^(libQt6|libicu|libpyside6|libshiboken6|libpython3|"
-    r"libxcb-(icccm|image|keysyms|render-util|util|xkb)\.|libxkbcommon-x11)"
+    r"libxcb-(icccm|image|keysyms|render-util|util|xkb)\.)"
 )
 # Qt plugins TuxDoctor never uses; they drag in GTK, OpenSSL, GBM and friends.
 DROP = re.compile(
